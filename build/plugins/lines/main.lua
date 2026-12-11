@@ -14,6 +14,11 @@ local function trim(s)
   return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+
+local function remove_escape(s)
+    return (s:gsub("\\n","##n##"):gsub("\\",""):gsub("##n##","\\n"))
+end
+
 function run(action, inputs)
   local lines = split_lines(inputs.text or "")
   local before = #lines
@@ -48,6 +53,12 @@ function run(action, inputs)
     for i = 1, math.floor(n / 2) do
       lines[i], lines[n - i + 1] = lines[n - i + 1], lines[i]
     end
+  elseif action == "remove_escape" then
+    local removed = {}
+    for i, line in ipairs(lines) do
+      removed[i] = remove_escape(line)
+    end
+    lines = removed
   else
     error("未知操作: " .. action)
   end
@@ -58,3 +69,4 @@ function run(action, inputs)
     summary = string.format("输入 %d 行，输出 %d 行", before, #lines),
   }
 end
+
